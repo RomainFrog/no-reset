@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No Reset: Evaluating and Training Persistent Agents on Task Sequences</title>
+  <meta name="description" content="Evaluating and training AI agents in persistent sessions without resets across GAIA2 and SWE-Bench Pro, plus Sequential RL (Seq-RL).">
+  <meta property="og:title" content="No Reset: Evaluating and Training Persistent Agents on Task Sequences">
+  <meta property="og:description" content="Managing accumulated experience is a distinct capability from solving isolated tasks, and training without resets directly improves it.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span>No Reset</a>
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#evaluation">Evaluation</a>
+      <a href="#seq-rl">Seq-RL</a>
+      <a href="#code">Code</a>
+      <a href="#citation" class="hide-sm">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="eyebrow">Preprint &middot; 2026</div>
+    <h1>No Reset: Evaluating and Training Persistent Agents on Task Sequences</h1>
+
+    <div class="authors">
+      <span class="author">Romain Froger<sup>1,2,3,*</sup></span>
+      <span class="author">Matteo Bettini<sup>1,*</sup></span>
+      <span class="author">Th&eacute;ophile Laurent<sup>1,*</sup></span>
+      <span class="author">Kavya Kopparapu<sup>1,&dagger;</sup></span>
+      <span class="author">Gr&eacute;goire Mialon<sup>1,&dagger;</sup></span>
+      <span class="author">Amine Benhalloum<sup>1,&dagger;</sup></span>
+      <span class="author">Djam&eacute; Seddah<sup>2,&dagger;</sup></span>
+      <span class="author">Thomas Scialom<sup>1,&dagger;</sup></span>
+    </div>
+
+    <div class="affiliations-logos" aria-label="Affiliations">
+      <span class="aff-item" title="Meta Superintelligence Labs">
+        <span class="aff-num">1</span>
+        <img class="aff-logo meta" src="assets/logo_meta.png" alt="Meta Superintelligence Labs">
+      </span>
+      <span class="aff-item" title="Inria Paris">
+        <span class="aff-num">2</span>
+        <img class="aff-logo inria" src="assets/logo_inria.png" alt="Inria Paris">
+      </span>
+      <span class="aff-item" title="Sorbonne Universit&eacute;">
+        <span class="aff-num">3</span>
+        <img class="aff-logo sorbonne" src="assets/logo_sorbonne.svg" alt="Sorbonne Universit&eacute;">
+      </span>
+    </div>
+    <p class="contrib-note"><sup>*</sup>Equal contribution &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Equal direction</p>
+
+    <div class="btn-row">
+      <!-- Replace href with https://arxiv.org/abs/XXXX.XXXXX once posted -->
+      <a class="btn btn-primary" href="#citation" title="Update link once arXiv ID is assigned">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Paper (arXiv)
+      </a>
+      <a class="btn btn-blue" href="https://github.com/facebookresearch/meta-agents-research-environments" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        GAIA2 Sequential (ARE)
+      </a>
+      <a class="btn btn-green" href="https://github.com/RomainFrog/swebench-pro-sequential" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        SWE-Bench Pro Sequential
+      </a>
+      <a class="btn" href="#citation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        BibTeX
+      </a>
+    </div>
+
+    <figure class="hero-figure">
+      <img src="assets/fig1_hero.png" alt="Independent versus sequential agent evaluation">
+      <figcaption>
+        <strong>Independent versus sequential agent evaluation.</strong>
+        The same tasks run in fresh or persistent sessions, with tasks and graders unchanged. Conversation and files carry over across tasks. GAIA2 also preserves memory and environment state (up to 20 tasks), whereas SWE-Bench Pro checks out each task's starting commit (up to 40 issues per repository).
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== TL;DR & HEADLINES ==================== -->
+  <div class="tldr-box">
+    <div class="tldr-label">Summary</div>
+    <p>
+      AI agents are typically evaluated and trained one task at a time, yet deployed agents work through task after task in persistent sessions where conversation history, memory, and files carry over. Removing task-level resets on GAIA2 and SWE-Bench Pro splits frontier models apart, changes every model's workflow, and turns saturated single-task RL benchmarks into a strong training signal.
+    </p>
+    <p>
+      Managing accumulated experience is a distinct capability from solving isolated tasks, and training without resets directly improves it.
+    </p>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-val blue">Up to 40 tasks</div>
+      <div class="metric-lbl">Per persistent session (GAIA2 &le; 20, SWE-Bench Pro &le; 40) with fixed tasks &amp; graders</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">20&ndash;60%</div>
+      <div class="metric-lbl">Fewer output tokens across all frontier models, even when mean accuracy holds steady</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val green">+91% vs. +3%</div>
+      <div class="metric-lbl">Training reward gain from the exact same 9.6K tasks in persistent vs. isolated RL</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val green">&minus;6.0 vs. &minus;21.9 pp</div>
+      <div class="metric-lbl">Zero-shot SWE-Bench Pro sequential gap after Seq-RL vs. single-task RL</div>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1: SEQUENTIAL EVALUATION ==================== -->
+  <section id="evaluation" class="section">
+    <div class="sec-kicker">Part 1 &middot; Sequential Evaluation</div>
+    <h2>Removing resets splits matched models and changes every agent's workflow</h2>
+
+    <p class="prose">
+      We compare independent and sequential evaluation across <strong>Opus 4.6</strong>, <strong>GPT-5.4</strong>, and <strong>DeepSeek v4 Pro</strong> at a 200K-token context window. In isolation, all three models score closely on SWE-Bench Pro (50.4&ndash;53.8% avg@3), and GPT-5.4 and DeepSeek v4 Pro nearly tie on GAIA2 Execution (70.9 vs. 70.1%). Without resets, Opus 4.6 and GPT-5.4 stay near their independent baselines, whereas DeepSeek v4 Pro drops by 5.3&ndash;6.3 percentage points across all three settings (&minus;5.9 pp average). Even when mean accuracy holds, all-run consistency (pass<sup>K</sup>) drops in 8 of 9 model-setting pairs.
+    </p>
+
+    <figure class="fig-card">
+      <img src="assets/fig2_accuracy.png" alt="Independent versus sequential avg@K across GAIA2 and SWE-Bench Pro">
+      <figcaption>
+        <strong>Models matched in isolation diverge under persistence.</strong>
+        Independent (hatched) versus sequential (solid) avg@K at a 200K context window, with 95% sequence-level cluster-bootstrap confidence intervals.
+      </figcaption>
+    </figure>
+
+    <h3>Efficiency rises before context pressure, carrying both reuse and unchecked assumptions</h3>
+    <p class="prose">
+      Every frontier model takes shorter trajectories in sequence, cutting output tokens by 20&ndash;60% and turns by 26&ndash;51%. On GAIA2, this shift begins at the second task before full-history summarization ever triggers: agents write persistent Python scripts in their home directory (up to 4&times; higher share of tool calls) to filter raw records outside the context window. On SWE-Bench Pro, agents inspect 24&ndash;32% fewer files and edit sooner. Opus 4.6 and GPT-5.4 preserve accuracy, whereas DeepSeek v4 Pro commits early to broad edits and modifies existing test files 10&times; more often than in isolation (542 vs. 56 edits).
+    </p>
+
+    <figure class="fig-card">
+      <img src="assets/fig3_behavior.png" alt="Behavioral adaptation across GAIA2 and SWE-Bench Pro">
+      <figcaption>
+        <strong>Persistence changes how every model works, even when its average accuracy barely changes.</strong>
+        (a) GAIA2 Python use by sequence position. (b&ndash;d) Changes relative to independent evaluation in GAIA2 output tokens (b), SWE-Bench Pro turns by action type (c), and SWE-Bench Pro output tokens (d).
+      </figcaption>
+    </figure>
+
+    <p class="prose">
+      Because home-directory scripts persist across tasks, any shortcut baked into an early script propagates forward. Across 1,574 sequential GAIA2 runs using Python for pagination, fixed-bound scripts succeed <strong>9.5 pp less often</strong> than scripts that verify complete retrieval (77.2% vs. 86.7%).
+    </p>
+
+    <div class="code-compare">
+      <div class="code-card">
+        <div class="code-card-head">
+          <code>~/process_data.py</code>
+          <span class="badge-warn">77.2% success (&minus;9.5 pp)</span>
+        </div>
+        <pre>contacts = []
+<span class="code-hl-bad">for off in range(0, 130, 10):</span>
+    contacts.extend(get_contacts(off)["contacts"])
+<span class="code-cmt"># Assumes 130 records are enough; silently truncates
+# whenever a later task's directory holds more.</span></pre>
+      </div>
+      <div class="code-card">
+        <div class="code-card-head">
+          <code>search_contacts helper</code>
+          <span class="badge-ok">86.7% success</span>
+        </div>
+        <pre>all_contacts, offset = [], 0
+while True:
+    data = get_contacts(offset)
+    page = data["contacts"]
+    all_contacts.extend(page)
+<span class="code-hl-good">    if offset + len(page) &gt;= data["metadata"]["total"]:</span>
+        break
+    offset += len(page)</pre>
+      </div>
+    </div>
+
+    <h3>Tuning the context window does not solve persistence</h3>
+    <p class="prose">
+      Expanding SWE-Bench Pro to a 1M-token window so sessions retain up to 900K tokens of raw history worsens sequential accuracy for <em>every</em> frontier model: GPT-5.4 (&minus;4.3 pp), Opus 4.6 (&minus;7.1 pp), and DeepSeek v4 Pro (&minus;15.1 pp). Shrinking GAIA2 to 32K creates the opposite failure, cutting independent accuracy by 2&ndash;12 pp and making two models emit more output tokens sequentially as they regenerate discarded context.
+    </p>
+
+    <figure class="fig-card">
+      <img class="narrow" src="assets/fig4_1m_slopegraph.png" alt="SWE-Bench Pro 200K versus 1M context window slopegraph">
+      <figcaption>
+        <strong>Extending the SWE-Bench Pro context window to 1M tokens worsens sequential accuracy for every frontier model.</strong>
+        Independent evaluation at 200K versus sequential evaluation at 200K and 1M in avg@3, LLM turns, and output tokens.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== SECTION 2: SEQ-RL ==================== -->
+  <section id="seq-rl" class="section">
+    <div class="sec-kicker green">Part 2 &middot; Sequential RL (Seq-RL)</div>
+    <h2>Training without resets unlocks signal and transfers across domains and harnesses</h2>
+
+    <p class="prose">
+      <strong>Seq-RL</strong> trains <strong>Muse Glimmer-30B</strong> directly on task sequences inside persistent sessions using 27K human-authored, verified GAIA2-style scenarios disjoint from the evaluation set. To keep rollout cost bounded, we run the initial checkpoint until it reaches roughly 100K tokens, snapshot the full agent and environment state as a frozen prefill, and sample <em>G</em>=8 continuations over the next <em>N</em>=6 scenarios without resets. Only model-generated tokens in the six trainable scenarios (including on-policy compactions) receive gradient, under a reward <em>R<sub>i</sub></em> mixing local success with mean downstream success (&beta;=0.85).
+    </p>
+
+    <figure class="fig-card">
+      <img src="assets/fig5_seqrl_method.png" alt="Seq-RL rollout construction and structural controls">
+      <figcaption>
+        <strong>Seq-RL trains on sequential task continuations after a frozen long-context prefill.</strong>
+        (a) Frozen prefill receives no gradient while the policy samples G=8 rollouts over the next N=6 scenarios under local and downstream rewards R<sub>i</sub>. (b) Controls over the exact same 9.6K trainable scenarios isolate the frozen prefill and 6-scenario sequences.
+      </figcaption>
+    </figure>
+
+    <h3>Same 9.6K scenarios, opposite trajectory</h3>
+    <p class="prose">
+      In isolation, the 9.6K scenarios are nearly saturated for Muse Glimmer-30B: single-task RL starts at 0.537 mean local reward and climbs only 3% to 0.555 over three epochs. After a 100K-token prefill, the exact same scenarios start at 0.232 and climb <strong>91%</strong> to 0.443. On held-out GAIA2, Seq-RL steadily narrows the consistency gap (&Delta;pass<sup>5</sup>) at every checkpoint, while single-task RL leaves Search flat and widens Execution to &minus;16.8 pp.
+    </p>
+
+    <figure class="fig-card">
+      <img class="narrow" src="assets/fig6_training_gap.png" alt="Held-out GAIA2 Delta pass^5 over training epochs">
+      <figcaption>
+        <strong>Seq-RL closes the held-out GAIA2 consistency gap during training while single-task RL widens it.</strong>
+        Sequential gap &Delta;pass<sup>5</sup> = pass<sup>5</sup><sub>seq</sub> &minus; pass<sup>5</sup><sub>ind</sub> on GAIA2 Search (a) and Execution (b) across three epochs.
+      </figcaption>
+    </figure>
+
+    <h3>Prefill recovers accuracy; sequential training adds efficiency</h3>
+    <p class="prose">
+      Evaluated at a 200K window (generalizing from 128K training), Seq-RL achieves the highest sequential accuracy and smallest sequential gaps across all three settings, including zero-shot on SWE-Bench Pro, a domain and harness (Mini-SWE-Agent) unseen in training, where it lifts sequential avg@3 by <strong>+16.4 pp</strong> and improves in all 11 repositories. Prefill-only RL recovers most of the accuracy at much higher output cost, whereas combining prefill and 6-scenario sequences achieves the highest sequential accuracy with 21&ndash;41% fewer output tokens and 18&ndash;36% fewer turns.
+    </p>
+
+    <figure class="fig-card">
+      <img src="assets/fig7_pareto.png" alt="Sequential avg@K versus output tokens per task across all controls">
+      <figcaption>
+        <strong>Seq-RL achieves the highest sequential accuracy at lower output effort than prefill-only RL.</strong>
+        Sequential avg@5 on GAIA2 Search and Execution and avg@3 on SWE-Bench Pro against mean output tokens per task at a 200K context window.
+      </figcaption>
+    </figure>
+
+    <div class="table-card">
+      <p class="table-caption">
+        <strong>Main Seq-RL results and controls at a 200K context window (models trained at 128K).</strong>
+        avg@5 on GAIA2 Search and Execution and avg@3 on SWE-Bench Pro (OOD). &Delta; = Seq. &minus; Indep.; gray &plusmn; values give 95% sequence-level cluster-bootstrap half-widths.
+      </p>
+      <table class="results-table">
+        <thead>
+          <tr class="group-row">
+            <th></th>
+            <th colspan="2">Training</th>
+            <th colspan="3" class="group-gap">GAIA2 Search</th>
+            <th colspan="3" class="group-gap">GAIA2 Execution</th>
+            <th colspan="3" class="group-gap">SWE-Bench Pro (OOD)</th>
+          </tr>
+          <tr class="sub-row">
+            <th>Method</th>
+            <th class="center">Prefill</th>
+            <th class="center">Sequence</th>
+            <th class="group-gap">Indep.</th><th>Seq.</th><th>&Delta;</th>
+            <th class="group-gap">Indep.</th><th>Seq.</th><th>&Delta;</th>
+            <th class="group-gap">Indep.</th><th>Seq.</th><th>&Delta;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="sep-after">
+            <td>Muse Glimmer-30B</td>
+            <td class="center">&ndash;</td>
+            <td class="center">&ndash;</td>
+            <td class="group-gap">91.4<span class="ci">&plusmn;3.3</span></td><td>87.9<span class="ci">&plusmn;4.2</span></td><td>&minus;3.5</td>
+            <td class="group-gap">86.1<span class="ci">&plusmn;4.8</span></td><td>84.4<span class="ci">&plusmn;4.3</span></td><td>&minus;1.7</td>
+            <td class="group-gap">45.8<span class="ci">&plusmn;4.4</span></td><td>25.6<span class="ci">&plusmn;4.0</span></td><td>&minus;20.2</td>
+          </tr>
+          <tr>
+            <td>+ single-task RL</td>
+            <td class="center"><span class="cross">&times;</span></td>
+            <td class="center"><span class="cross">&times;</span></td>
+            <td class="group-gap">92.1<span class="ci">&plusmn;3.3</span></td><td>87.9<span class="ci">&plusmn;3.2</span></td><td>&minus;4.3</td>
+            <td class="group-gap"><span class="best">88.6</span><span class="ci">&plusmn;4.6</span></td><td>82.1<span class="ci">&plusmn;4.6</span></td><td>&minus;6.5</td>
+            <td class="group-gap">46.3<span class="ci">&plusmn;4.4</span></td><td>24.4<span class="ci">&plusmn;2.9</span></td><td>&minus;21.9</td>
+          </tr>
+          <tr>
+            <td>+ single-task RL with prefill</td>
+            <td class="center"><span class="tick">&#10003;</span></td>
+            <td class="center"><span class="cross">&times;</span></td>
+            <td class="group-gap"><span class="best">92.8</span><span class="ci">&plusmn;3.1</span></td><td>92.1<span class="ci">&plusmn;3.7</span></td><td>&minus;0.7</td>
+            <td class="group-gap">86.3<span class="ci">&plusmn;3.2</span></td><td>85.1<span class="ci">&plusmn;4.2</span></td><td>&minus;1.2</td>
+            <td class="group-gap">47.6<span class="ci">&plusmn;4.5</span></td><td>41.3<span class="ci">&plusmn;4.2</span></td><td>&minus;6.3</td>
+          </tr>
+          <tr>
+            <td>+ Seq-RL without prefill</td>
+            <td class="center"><span class="cross">&times;</span></td>
+            <td class="center"><span class="tick">&#10003;</span></td>
+            <td class="group-gap"><span class="best">92.8</span><span class="ci">&plusmn;3.1</span></td><td>90.1<span class="ci">&plusmn;3.1</span></td><td>&minus;2.7</td>
+            <td class="group-gap">88.2<span class="ci">&plusmn;4.1</span></td><td>85.1<span class="ci">&plusmn;4.2</span></td><td>&minus;3.1</td>
+            <td class="group-gap">47.6<span class="ci">&plusmn;4.5</span></td><td>36.9<span class="ci">&plusmn;3.1</span></td><td>&minus;10.7</td>
+          </tr>
+          <tr class="row-ours">
+            <td><strong>+ Seq-RL</strong></td>
+            <td class="center"><span class="tick">&#10003;</span></td>
+            <td class="center"><span class="tick">&#10003;</span></td>
+            <td class="group-gap"><span class="best">92.8</span><span class="ci">&plusmn;3.1</span></td><td><span class="best">92.5</span><span class="ci">&plusmn;3.0</span></td><td><span class="best">&minus;0.3</span></td>
+            <td class="group-gap">87.2<span class="ci">&plusmn;5.2</span></td><td><span class="best">86.3</span><span class="ci">&plusmn;6.1</span></td><td><span class="best">&minus;0.9</span></td>
+            <td class="group-gap"><span class="best">48.0</span><span class="ci">&plusmn;4.5</span></td><td><span class="best">42.0</span><span class="ci">&plusmn;3.4</span></td><td><span class="best">&minus;6.0</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Preserving reuse while restoring verification</h3>
+    <p class="prose">
+      On SWE-Bench Pro, Muse Glimmer-30B and single-task RL degrade steeply along 40-issue sequences: resolve rate falls, empty patches climb (explaining roughly 30% of the drop), and test turns approach zero. Seq-RL avoids all three trends, preserving ~54% output-token savings while sustaining 2.7 test turns per task sequentially versus ~1.1 for the other checkpoints.
+    </p>
+
+    <figure class="fig-card">
+      <img src="assets/fig8_verification.png" alt="Seq-RL behavioral trends across GAIA2 and SWE-Bench Pro">
+      <figcaption>
+        <strong>Seq-RL sustains verification across long sequences on GAIA2 and SWE-Bench Pro.</strong>
+        (a) Fraction of GAIA2 scenarios using Python by position. (b&ndash;d) Zero-shot SWE-Bench Pro resolve rate, empty-patch rate, and test turns (five-position rolling means with 95% cluster-bootstrap CIs; dashed lines show independent means).
+      </figcaption>
+    </figure>
+
+    <div class="ood-strip">
+      <div class="ood-card">
+        <h4>Zero-shot transfer to MemoryArena</h4>
+        <p>
+          Evaluated across four unseen interdependent multi-session domains, single-task RL changes little and drops 10 pp in formal-physics success (35.0 &rarr; 25.0). Seq-RL improves progress in all four domains, raising formal-physics success to <strong>55.0</strong> (+20 pp) and more than tripling travel-planning progress (3.1 &rarr; <strong>10.3</strong>).
+        </p>
+      </div>
+      <div class="ood-card">
+        <h4>Zero-shot transfer to MRCR v2</h4>
+        <p>
+          On passive 8-needle long-context retrieval, both RL runs improve over Muse Glimmer-30B, with Seq-RL scoring highest at 32K (<strong>36.2</strong> vs. 26.3), 64K (<strong>27.0</strong> vs. 19.0), and 128K (<strong>22.3</strong> vs. 13.0).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: CODE & REPRODUCTION ==================== -->
+  <section id="code" class="section">
+    <div class="sec-kicker">Code &amp; Benchmarks</div>
+    <h2>Reproducing sequential evaluation across two repositories</h2>
+    <p class="prose">
+      Sequential evaluation builds directly on each benchmark's official stack, so the open-source evaluation code lives in two dedicated repositories:
+    </p>
+
+    <div class="repo-grid">
+      <div class="repo-card">
+        <div>
+          <span class="repo-tag">Personal Assistant Benchmark</span>
+          <h3>Sequential GAIA2</h3>
+          <p>
+            Integrated directly into the official <strong>Meta Agents Research Environments (ARE)</strong> repository. Runs causally compatible sequences of smartphone-app scenarios inside persistent OpenClaw sessions.
+          </p>
+          <ul class="repo-meta">
+            <li><strong>Tasks:</strong> 255 paired tasks (160 Search + 95 Execution) in 20 sequences of 4&ndash;20 tasks</li>
+            <li><strong>Persisted state:</strong> conversation, memory, home files, and application state</li>
+            <li><strong>Harness:</strong> OpenClaw (200K default window + 32K ablation)</li>
+          </ul>
+        </div>
+        <a class="repo-link" href="https://github.com/facebookresearch/meta-agents-research-environments" target="_blank" rel="noopener">
+          facebookresearch/meta-agents-research-environments &rarr;
+        </a>
+      </div>
+
+      <div class="repo-card">
+        <div>
+          <span class="repo-tag green">Software Engineering Benchmark</span>
+          <h3>Sequential SWE-Bench Pro</h3>
+          <p>
+            Standalone repository grouping real GitHub issues by repository in commit order and running them through a minimally extended Mini-SWE-Agent with persistent sessions.
+          </p>
+          <ul class="repo-meta">
+            <li><strong>Tasks:</strong> 420 paired tasks across 11 repositories (up to 40 issues each)</li>
+            <li><strong>Persisted state:</strong> conversation history and agent home directory; per-issue starting commit checked out</li>
+            <li><strong>Harness:</strong> Mini-SWE-Agent (200K default window + 1M ablation)</li>
+          </ul>
+        </div>
+        <a class="repo-link" href="https://github.com/RomainFrog/swebench-pro-sequential" target="_blank" rel="noopener">
+          RomainFrog/swebench-pro-sequential &rarr;
+        </a>
+      </div>
+    </div>
+
+    <p class="scope-note">
+      <strong>Release scope:</strong> Evaluation benchmarks, sequence definitions, and harnesses are open-sourced in the two repositories above. The 27K human-annotated training scenarios and Seq-RL training checkpoints are not released.
+    </p>
+  </section>
+
+  <!-- ==================== SECTION 4: CITATION ==================== -->
+  <section id="citation" class="section">
+    <div class="sec-kicker">Citation</div>
+    <h2>BibTeX</h2>
+    <div class="bib-wrap">
+      <button class="copy-btn" type="button" id="copy-bib">Copy BibTeX</button>
+      <pre id="bib-code">@misc{froger2026noreset,
+  title  = {No Reset: Evaluating and Training Persistent Agents on Task Sequences},
+  author = {Romain Froger and Matteo Bettini and Th{\'e}ophile Laurent and Kavya Kopparapu
+            and Gr{\'e}goire Mialon and Amine Benhalloum and Djam{\'e} Seddah and Thomas Scialom},
+  year   = {2026},
+  note   = {Preprint. Code: \url{https://romainfrog.github.io/no-reset/}}
+}</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Meta Superintelligence Labs &middot; Inria Paris &middot; Sorbonne Universit&eacute; &middot;
+    Correspondence: <a href="mailto:rfroger@meta.com">rfroger@meta.com</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+  <img id="lightbox-img" alt="">
+</div>
+
+<script>
+  // Copy BibTeX button
+  const copyBtn = document.getElementById("copy-bib");
+  const bibCode = document.getElementById("bib-code");
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(bibCode.textContent);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy BibTeX"; }, 1800);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(bibCode);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  });
+
+  // Click-to-zoom figure lightbox
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lightbox-img");
+  document.querySelectorAll(".hero-figure img, .fig-card img").forEach((img) => {
+    img.addEventListener("click", () => {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") lb.classList.remove("open");
+  });
+</script>
+
+</body>
+</html>
