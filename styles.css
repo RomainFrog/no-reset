@@ -167,6 +167,17 @@ a:hover {
   font-weight: 500;
 }
 
+.authors .author a {
+  color: inherit;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.authors .author a:hover {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  text-decoration: none;
+}
+
 .authors sup {
   font-size: 0.68em;
   color: var(--muted);
